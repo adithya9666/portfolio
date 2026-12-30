@@ -2,11 +2,11 @@
 
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { projects } from "@/content/projects";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Badge } from "@/components/ui/Badge";
+import { ProjectVisualFrame } from "@/components/projects/ProjectVisual";
 import { gsap } from "@/lib/motion/gsap";
 import { revealOnScroll, staggerReveal, imageReveal } from "@/lib/motion/animations";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
@@ -62,9 +62,15 @@ export function ProjectsGrid() {
   const gridRef = useRef<HTMLDivElement>(null);
 
   const filters = useMemo(() => {
-    const tech = new Set<string>();
-    projects.forEach((p) => p.tech.forEach((t) => tech.add(t)));
-    return [ALL, ...Array.from(tech).sort()];
+    // Only technologies shared by two or more projects — a chip that matches
+    // a single card isn't a useful filter.
+    const counts = new Map<string, number>();
+    projects.forEach((p) => p.tech.forEach((t) => counts.set(t, (counts.get(t) ?? 0) + 1)));
+    const shared = Array.from(counts.entries())
+      .filter(([, n]) => n >= 2)
+      .map(([t]) => t)
+      .sort();
+    return [ALL, ...shared];
   }, []);
 
   const [active, setActive] = useState<string>(ALL);
@@ -154,7 +160,7 @@ export function ProjectsGrid() {
         const cached = setters.get(card);
         if (cached) return cached;
 
-        const image = card.querySelector<HTMLElement>(".project-card-image img");
+        const image = card.querySelector<HTMLElement>(".project-card-image .project-visual");
         const content = card.querySelector<HTMLElement>(".project-card-content");
         const created: CardSetters = {
           rotation: gsap.quickTo(card, "rotation", { duration: TILT_DURATION, ease: TILT_EASE }),
@@ -249,7 +255,7 @@ export function ProjectsGrid() {
           // Instant, not animated — the component is going away, not the
           // pointer leaving naturally.
           gsap.set(activeCard, { clearProps: "x,y,rotation" });
-          const image = activeCard.querySelector<HTMLElement>(".project-card-image img");
+          const image = activeCard.querySelector<HTMLElement>(".project-card-image .project-visual");
           const content = activeCard.querySelector<HTMLElement>(".project-card-content");
           if (image) gsap.set(image, { clearProps: "x,y" });
           if (content) gsap.set(content, { clearProps: "x,y" });
@@ -267,7 +273,7 @@ export function ProjectsGrid() {
         <SectionHeading
           eyebrow="Archive"
           title="All projects"
-          description="Everything, filterable by technology."
+          description="The full set, filterable by shared technology."
         />
 
         <div className="mt-8 flex flex-wrap gap-2">
@@ -295,38 +301,31 @@ export function ProjectsGrid() {
             <Link
               key={project.slug}
               href={`/projects/${project.slug}`}
-              className="project-card group block rounded-2xl border border-border bg-surface p-5 transition-colors will-change-transform hover:border-accent/50"
+              className={`project-card group block rounded-2xl border border-border bg-surface p-5 transition-colors will-change-transform hover:border-accent/50 ${
+                project.flagship && active === ALL
+                  ? "sm:col-span-2 lg:col-span-3 lg:grid lg:grid-cols-[1.25fr_1fr] lg:items-center lg:gap-10"
+                  : ""
+              }`}
             >
-              {project.image ? (
-                <div
-                  className="project-card-image relative w-full overflow-hidden rounded-xl"
-                  style={{ aspectRatio: `${project.image.width} / ${project.image.height}` }}
-                >
-                  <Image
-                    src={project.image.src}
-                    alt={project.image.alt}
-                    fill
-                    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                    className="object-cover will-change-transform"
-                  />
-                </div>
-              ) : (
-                <div
-                  className="h-28 w-full rounded-xl"
-                  style={{
-                    background: `linear-gradient(135deg, ${project.coverColor}33, ${project.coverColor}0d)`,
-                    border: `1px solid ${project.coverColor}44`,
-                  }}
-                  aria-hidden
-                />
-              )}
+              <ProjectVisualFrame
+                slug={project.slug}
+                color={project.coverColor}
+                className="project-card-image relative w-full rounded-xl"
+              />
               <div className="project-card-content">
-                <h3 className="mt-4 font-display text-lg font-semibold text-foreground transition-colors group-hover:text-accent">
-                  {project.title}
+                <h3
+                  className={`mt-4 font-display text-lg font-semibold text-foreground transition-colors group-hover:text-accent ${
+                    project.flagship && active === ALL ? "lg:mt-0 lg:text-2xl" : ""
+                  }`}
+                >
+                  {project.name}
                 </h3>
+                {project.subtitle ? (
+                  <p className="mt-0.5 text-sm text-foreground/70">{project.subtitle}</p>
+                ) : null}
                 <p className="mt-1 text-sm text-muted">{project.pitch}</p>
                 <div className="mt-3 flex flex-wrap gap-1.5">
-                  {project.tech.slice(0, 3).map((tech) => (
+                  {project.tech.slice(0, 4).map((tech) => (
                     <Badge key={tech}>{tech}</Badge>
                   ))}
                 </div>

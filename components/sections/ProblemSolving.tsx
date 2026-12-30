@@ -2,12 +2,13 @@
 
 import { useLayoutEffect, useRef } from "react";
 import { Container } from "@/components/ui/Container";
+import { site } from "@/content/site";
 import { gsap } from "@/lib/motion/gsap";
 import { parallaxY } from "@/lib/motion/animations";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { duration, ease, opacity, reveal, scale, desktopBreakpoint } from "@/lib/motion/tokens";
 
-// Static content unchanged — "230+" is never touched, only revealed.
+// Static content unchanged — "250+" is never touched, only revealed.
 export function ProblemSolving() {
   const reducedMotion = useReducedMotion();
 
@@ -37,7 +38,7 @@ export function ProblemSolving() {
       ].filter(Boolean);
 
       if (reducedMotion) {
-        // "230+" and everything around it simply visible — no scale, no
+        // "250+" and everything around it simply visible — no scale, no
         // parallax, no decorative transforms.
         gsap.set(allTargets, { clearProps: "all" });
         return;
@@ -150,7 +151,7 @@ export function ProblemSolving() {
             ref={numeralRef}
             className="font-display text-[5.5rem] font-semibold leading-none tracking-tight text-foreground tabular-nums sm:text-[7.5rem] md:text-[10rem] lg:text-[12.5rem]"
           >
-            230+
+            {site.leetcodeSolved}
           </span>
 
           <div className="max-w-md pb-2 md:pb-6">

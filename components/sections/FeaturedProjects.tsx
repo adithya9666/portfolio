@@ -2,17 +2,17 @@
 
 import { useLayoutEffect, useRef } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { featuredProjects } from "@/content/projects";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Badge } from "@/components/ui/Badge";
+import { ProjectVisualFrame } from "@/components/projects/ProjectVisual";
 import { gsap } from "@/lib/motion/gsap";
 import { revealOnScroll, imageReveal } from "@/lib/motion/animations";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { duration, ease, opacity, reveal, scrub, desktopBreakpoint } from "@/lib/motion/tokens";
 
-// EXPERIMENT (Featured Projects cinematic scene, pass 1): two completely
+// Featured Projects cinematic scene: two completely
 // separate render trees, exactly like Nav/MobileMenu already do elsewhere in
 // this codebase — a `.featured-projects-stage` (desktop, pinned scroll-driven
 // scene, `.project-scene` panels) and a `.featured-projects-fallback` (the
@@ -282,7 +282,7 @@ export function FeaturedProjects() {
         <SectionHeading
           eyebrow="Selected Work"
           title="Featured projects"
-          description="A closer look at full-stack projects, from data model to interface."
+          description="Backend systems and full-stack work, from data model to interface — starting with CONCURX."
         />
       </Container>
 
@@ -300,41 +300,26 @@ export function FeaturedProjects() {
               className="project-scene absolute inset-0 flex items-center"
             >
               <div className="grid w-full grid-cols-[1.05fr_0.95fr] items-center gap-16">
-                {project.image ? (
-                  <div
-                    className="scene-image relative w-full overflow-hidden rounded-3xl"
-                    style={{ aspectRatio: `${project.image.width} / ${project.image.height}` }}
-                  >
-                    <Image
-                      src={project.image.src}
-                      alt={project.image.alt}
-                      fill
-                      sizes="60vw"
-                      className="object-cover"
-                    />
-                  </div>
-                ) : (
-                  <div
-                    className="scene-image aspect-video w-full rounded-3xl"
-                    style={{
-                      background: `linear-gradient(135deg, ${project.coverColor}33, ${project.coverColor}0d)`,
-                      border: `1px solid ${project.coverColor}44`,
-                    }}
-                    aria-hidden
-                  />
-                )}
+                <ProjectVisualFrame
+                  slug={project.slug}
+                  color={project.coverColor}
+                  className="scene-image relative w-full rounded-3xl"
+                />
                 <div>
                   <p className="scene-eyebrow font-mono text-xs uppercase tracking-[0.2em] text-accent">
                     Project 0{i + 1}
                   </p>
                   <h3 className="scene-title mt-4 font-display text-4xl font-semibold leading-tight text-foreground xl:text-5xl">
-                    {project.title}
+                    {project.name}
                   </h3>
+                  {project.subtitle ? (
+                    <p className="scene-subtitle mt-2 text-lg text-foreground/80">{project.subtitle}</p>
+                  ) : null}
                   <p className="scene-description mt-5 max-w-md text-base text-muted xl:text-lg">
                     {project.description}
                   </p>
                   <div className="scene-tech mt-6 flex flex-wrap gap-2">
-                    {project.tech.slice(0, 5).map((tech) => (
+                    {project.tech.slice(0, 6).map((tech) => (
                       <Badge key={tech}>{tech}</Badge>
                     ))}
                   </div>
@@ -373,36 +358,21 @@ export function FeaturedProjects() {
             href={`/projects/${project.slug}`}
             className="project-item group flex flex-col gap-6 rounded-3xl border border-border bg-surface p-6 transition-colors hover:border-accent/50 md:flex-row md:items-center md:p-8"
           >
-            {project.image ? (
-              <div
-                className="project-image relative w-full shrink-0 overflow-hidden rounded-2xl md:w-72"
-                style={{ aspectRatio: `${project.image.width} / ${project.image.height}` }}
-              >
-                <Image
-                  src={project.image.src}
-                  alt={project.image.alt}
-                  fill
-                  sizes="(min-width: 768px) 288px, 100vw"
-                  className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
-                />
-              </div>
-            ) : (
-              <div
-                className="project-image aspect-video w-full shrink-0 rounded-2xl md:w-72"
-                style={{
-                  background: `linear-gradient(135deg, ${project.coverColor}33, ${project.coverColor}0d)`,
-                  border: `1px solid ${project.coverColor}44`,
-                }}
-                aria-hidden
-              />
-            )}
+            <ProjectVisualFrame
+              slug={project.slug}
+              color={project.coverColor}
+              className="project-image relative w-full shrink-0 rounded-2xl md:w-72"
+            />
             <div className="flex-1">
               <h3 className="project-title font-display text-2xl font-semibold text-foreground transition-colors group-hover:text-accent">
-                {project.title}
+                {project.name}
               </h3>
+              {project.subtitle ? (
+                <p className="mt-1 text-sm text-foreground/70">{project.subtitle}</p>
+              ) : null}
               <p className="project-description mt-2 text-muted">{project.pitch}</p>
               <div className="project-tech mt-4 flex flex-wrap gap-2">
-                {project.tech.slice(0, 4).map((tech) => (
+                {project.tech.slice(0, 5).map((tech) => (
                   <Badge key={tech}>{tech}</Badge>
                 ))}
               </div>

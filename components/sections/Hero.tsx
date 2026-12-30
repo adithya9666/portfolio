@@ -103,7 +103,7 @@ export function Hero() {
       // Scroll-scrubbed parallax + fade — desktop/tablet only, matching the
       // responsive strategy (no scroll-jacking or parallax on touch).
       //
-      // EXPERIMENT (Hero -> About cinematic transition, pass 1): the text
+      // Hero -> About cinematic transition: the text
       // and photo layers now travel at different rates AND compress in
       // scale as Hero scrolls out, instead of just drifting/fading — the
       // two layers are meant to read as different depths receding together.
@@ -212,7 +212,7 @@ export function Hero() {
             >
               <Image
                 src={personalPhotos.formal.src}
-                alt={site.name}
+                alt={`Portrait of ${site.name}`}
                 fill
                 priority
                 sizes="(min-width: 1024px) 512px, 320px"

@@ -14,7 +14,7 @@ export default function Home() {
   return (
     <>
       <Nav />
-      <main className="flex-1">
+      <main id="main" className="flex-1">
         <Hero />
         <About />
         <Journey />
@@ -25,7 +25,7 @@ export default function Home() {
         <Recognition />
         <Contact />
       </main>
-      <Footer />
+      <Footer year={new Date().getFullYear()} />
     </>
   );
 }

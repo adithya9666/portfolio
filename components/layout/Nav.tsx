@@ -8,7 +8,7 @@ import { MobileMenu } from "@/components/layout/MobileMenu";
 
 const links = [
   { label: "About", href: "/#about" },
-  { label: "Journey", href: "/#journey" },
+  { label: "Experience", href: "/#journey" },
   { label: "Skills", href: "/#skills" },
   { label: "Problem Solving", href: "/#problem-solving" },
   { label: "Work", href: "/#work" },

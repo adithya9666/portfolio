@@ -8,9 +8,9 @@ import { Badge } from "@/components/ui/Badge";
 import { gsap } from "@/lib/motion/gsap";
 import { revealOnScroll } from "@/lib/motion/animations";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { duration, ease, opacity, reveal, stagger, scrub, desktopBreakpoint } from "@/lib/motion/tokens";
+import { duration, ease, opacity, reveal, stagger, scrub, desktopBreakpoint, headerHeightPx } from "@/lib/motion/tokens";
 
-// EXPERIMENT (Skills orbit, pass 1): same dual-tree pattern as Nav/MobileMenu
+// Skills orbit: same dual-tree pattern as Nav/MobileMenu
 // and FeaturedProjects — `.skills-stage` (desktop, pinned orbital scene) and
 // `.skills-fallback` (the original editorial grid, unchanged). Both always
 // render; visibility is resolved by CSS only (`lg:` utilities, plus the
@@ -19,26 +19,38 @@ import { duration, ease, opacity, reveal, stagger, scrub, desktopBreakpoint } fr
 // into both trees — never duplicated or altered.
 
 // Each orbit node's starting angle (degrees, screen convention: 0=right,
-// 90=down, -90=up) on a shared ellipse around the stage center — this
-// reproduces the same opening composition as before (Languages top,
-// Frontend/Backend upper sides, Database/Core CS lower sides) but as true
-// polar positions instead of hand-picked x/y, so the middle phase can
-// revolve them as one rigid system. Paired 1:1 with skillCategories by
-// index — five categories, five angles, order unchanged.
+// 90=down, -90=up) on a shared ellipse around the stage center, as true polar
+// positions so the middle phase can revolve them as one rigid system. Six
+// nodes sit 60deg apart. Backend takes the top, foreground slot; the lower
+// three recede. Paired 1:1 with skillCategories BY INDEX — six categories,
+// six angles. Adjacent nodes 60deg apart have a horizontal gap of
+// ORBIT_RX*|sin(t+30)| or a vertical gap of orbitRy*|cos(t+30)| — at least one
+// of the two always clears a card (verified against the rendered card sizes
+// across the whole orbit sweep).
 const ORBIT_NODES: { angle: number; depth: "fore" | "mid" | "back" }[] = [
-  { angle: -90, depth: "fore" }, // Languages
-  { angle: -160, depth: "mid" }, // Frontend
-  { angle: -20, depth: "mid" }, // Backend
-  { angle: 146, depth: "back" }, // Database
-  { angle: 34, depth: "back" }, // Core CS
+  { angle: 210, depth: "mid" }, // Programming (upper left)
+  { angle: -90, depth: "fore" }, // Backend (top)
+  { angle: -30, depth: "mid" }, // Frontend (upper right)
+  { angle: 30, depth: "back" }, // Databases (lower right)
+  { angle: 90, depth: "back" }, // Tools (bottom)
+  { angle: 150, depth: "back" }, // Computer Science (lower left)
 ];
 
-// Ellipse radii for every node's orbit path. rX is wider than the old fixed
-// x-offsets specifically so a node passing near the 0deg/180deg points
-// (where the ellipse is closest to the vertical axis) still clears the
-// central focal element — see the overlap check in ORBIT_RX's comment.
-const ORBIT_RX = 340;
-const ORBIT_RY = 260;
+// Ellipse radii for every node's orbit path. The horizontal radius keeps a
+// card passing the 0deg/180deg points clear of the central focal text; the
+// vertical radius is the MAXIMUM — it is reduced at build time on short
+// viewports (see `orbitRy`) so the top and bottom cards never slide under the
+// sticky header or off the stage.
+const ORBIT_RX = 380;
+const ORBIT_RY_MAX = 260;
+const ORBIT_RY_MIN = 200;
+
+// The active vertical radius and card-scale factor for the current run of the
+// desktop timeline. Short viewports get a smaller ellipse AND slightly smaller
+// cards, so the tallest cards neither collide with each other, with the focal
+// text, nor with the sticky header.
+let orbitRy = ORBIT_RY_MAX;
+let orbitFit = 1;
 
 // Total orbital travel for the middle phase, in degrees. Within the
 // requested 120-180deg range — enough to clearly read as revolving without
@@ -65,7 +77,7 @@ const DEPTH_STYLE = {
 // translated position, so text always stays upright.
 function posAtAngle(degrees: number) {
   const rad = (degrees * Math.PI) / 180;
-  return { x: ORBIT_RX * Math.cos(rad), y: ORBIT_RY * Math.sin(rad) };
+  return { x: ORBIT_RX * Math.cos(rad), y: orbitRy * Math.sin(rad) };
 }
 
 function depthAtAngle(degrees: number, style: { scale: number; opacity: number }) {
@@ -136,6 +148,17 @@ export function Skills() {
           const { isDesktop } = context.conditions as { isDesktop: boolean };
 
           if (isDesktop && stage && orbitNodes.length > 0) {
+            // Fit the ellipse to the viewport: the tallest card (at its
+            // largest depth scale) must stay below the sticky header and above
+            // the stage bottom at the top and bottom of the orbit.
+            orbitFit = Math.min(1, Math.max(0.8, window.innerHeight / 860));
+            const tallestHalf =
+              (Math.max(...orbitNodes.map((n) => n.offsetHeight)) * 1.1 * orbitFit) / 2;
+            orbitRy = Math.min(
+              ORBIT_RY_MAX,
+              Math.max(ORBIT_RY_MIN, window.innerHeight / 2 - headerHeightPx - tallestHalf - 8),
+            );
+
             // --- Initial state: nodes gathered small and faint near the
             // center, ready to swing out along a curved path. ---
             gsap.set(focal, { xPercent: -50, yPercent: -50, opacity: 0, scale: 0.9 });
@@ -178,7 +201,8 @@ export function Skills() {
 
             orbitNodes.forEach((node, i) => {
               const { angle: homeAngle, depth } = ORBIT_NODES[i];
-              const style = DEPTH_STYLE[depth];
+              const baseStyle = DEPTH_STYLE[depth];
+              const style = { ...baseStyle, scale: baseStyle.scale * orbitFit };
               const swingDir = i % 2 === 0 ? 1 : -1;
 
               // Approach: curve in from near-center to an angle just past
@@ -313,8 +337,7 @@ export function Skills() {
               Tech I build with
             </h2>
             <p className="mt-3 text-sm text-muted">
-              A working stack spanning backend services, relational data, and modern frontend
-              tooling.
+              Backend-first: Java and Spring Boot services over relational data, with the React tooling to ship them.
             </p>
           </div>
 
@@ -342,7 +365,7 @@ export function Skills() {
         <SectionHeading
           eyebrow="Skills"
           title="Tech I build with"
-          description="A working stack spanning backend services, relational data, and modern frontend tooling."
+          description="Backend-first: Java and Spring Boot services over relational data, with the React tooling to ship them."
         />
         <div className="mt-12 grid gap-4 sm:grid-cols-2">
           {skillCategories.map((category) => (

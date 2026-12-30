@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef } from "react";
 import { certifications } from "@/content/certifications";
-import { achievements } from "@/content/achievements";
+import { achievements, LEETCODE_ACHIEVEMENT_ID } from "@/content/achievements";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { gsap } from "@/lib/motion/gsap";
@@ -10,9 +10,9 @@ import { revealOnScroll, staggerReveal } from "@/lib/motion/animations";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { duration, reveal } from "@/lib/motion/tokens";
 
-// The 230+ LeetCode achievement already has its own dedicated section —
+// The LeetCode achievement already has its own dedicated section —
 // excluded here so it isn't presented twice.
-const shownAchievements = achievements.filter((a) => a.id !== "leetcode-230");
+const shownAchievements = achievements.filter((a) => a.id !== LEETCODE_ACHIEVEMENT_ID);
 
 // .recognition-cert-item / .recognition-achievement-item are existing stable
 // hooks; .recognition-cert-number / .recognition-cert-text are added here
@@ -99,7 +99,7 @@ export function Recognition() {
         <SectionHeading
           eyebrow="Recognition"
           title="Beyond the build"
-          description="Credentials and moments outside day-to-day project work."
+          description="Certifications, conferences, hackathons and presentations."
         />
 
         <div className="mt-16 grid gap-16 md:mt-24 md:grid-cols-2 md:gap-16">

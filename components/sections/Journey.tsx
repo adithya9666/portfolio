@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef } from "react";
 import { experience } from "@/content/experience";
+import type { ExperienceKind } from "@/content/types";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { gsap } from "@/lib/motion/gsap";
@@ -9,17 +10,24 @@ import { revealOnScroll } from "@/lib/motion/animations";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { ease, duration, reveal, opacity, scrub, desktopBreakpoint } from "@/lib/motion/tokens";
 
-const kindLabel: Record<string, string> = {
+const kindLabel: Record<ExperienceKind, string> = {
   education: "Education",
-  experience: "Experience",
+  internship: "Internship",
+  freelance: "Freelance",
 };
 
-// A second, established accent (already used for project covers elsewhere)
-// distinguishes Experience from Education without introducing a new color.
-const kindDot: Record<string, string> = {
+// Colors already used for project covers elsewhere distinguish the three
+// kinds without introducing a new palette: violet education, cyan internships,
+// emerald freelance work.
+const kindDot: Record<ExperienceKind, string> = {
   education: "var(--accent)",
-  experience: "#22d3ee",
+  internship: "#22d3ee",
+  freelance: "#34d399",
 };
+
+// Schooling before college stays on /resume; the homepage timeline leads with
+// the engineering path.
+const journeyEntries = experience.filter((entry) => entry.journey !== false);
 
 // .journey-spine / .journey-node / .journey-year / .journey-card are the
 // stable hooks this animation targets — same markup, same layout, same
@@ -140,8 +148,8 @@ export function Journey() {
       <Container>
         <SectionHeading
           eyebrow="Journey"
-          title="Education & experience"
-          description="One timeline, from secondary school through my current full-stack work."
+          title="Experience & education"
+          description="Internships, client work and a B.Tech in Information Technology — leading up to a current Spring Boot and React internship."
         />
 
         <div ref={listWrapRef} className="relative mt-16 md:mt-24">
@@ -152,7 +160,7 @@ export function Journey() {
           />
 
           <ol className="space-y-14 md:space-y-20">
-            {experience.map((entry, index) => {
+            {journeyEntries.map((entry, index) => {
               const isRight = index % 2 === 1;
 
               return (

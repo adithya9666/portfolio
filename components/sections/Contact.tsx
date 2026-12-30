@@ -15,6 +15,11 @@ const links = [
     href: `tel:${site.phone.replace(/[^+\d]/g, "")}`,
   },
   {
+    label: "GitHub",
+    value: "github.com/adithya9666",
+    href: "https://github.com/adithya9666",
+  },
+  {
     label: "LinkedIn",
     value: "linkedin.com/in/racharla-adithya",
     href: "https://linkedin.com/in/racharla-adithya",
@@ -103,8 +108,8 @@ export function Contact() {
             Let&apos;s build something meaningful.
           </h2>
           <p className="contact-copy mx-auto mt-6 max-w-xl text-lg text-muted md:text-xl">
-            Whether it&apos;s a full-time role, a collaboration, or a project
-            worth building — I&apos;d like to hear about it.
+            Whether it&apos;s a backend or full-stack role, an internship, or a
+            project worth building — I&apos;d like to hear about it.
           </p>
 
           <div className="mx-auto mt-14 max-w-md border-t border-border text-left">

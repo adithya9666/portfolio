@@ -16,24 +16,59 @@ const inter = Inter({
   display: "swap",
 });
 
-// Resolves to, in order: an explicit custom domain (set NEXT_PUBLIC_SITE_URL
-// in Vercel's project settings once one is attached), Vercel's own preview/
-// production URL (VERCEL_URL, set automatically on every deployment), or
-// localhost for local dev. Needed so OpenGraph/social preview URLs are
-// correct instead of pointing at a placeholder domain.
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ??
-  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
+// The canonical production URL, overridable with NEXT_PUBLIC_SITE_URL (set it
+// in Vercel if a custom domain is attached). Deliberately NOT derived from
+// VERCEL_URL, so preview deployments can't leak a preview hostname into
+// canonical links, the sitemap or social previews.
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? site.url;
+
+const fullTitle = `${site.name} — ${site.role}`;
 
 export const metadata: Metadata = {
-  title: `${site.name} — ${site.role}`,
-  description: site.tagline,
   metadataBase: new URL(siteUrl),
+  title: { default: fullTitle, template: `%s | ${site.name}` },
+  description: site.description,
+  applicationName: `${site.name} — Portfolio`,
+  authors: [{ name: site.name, url: siteUrl }],
+  creator: site.name,
+  keywords: [
+    "Java developer",
+    "Spring Boot",
+    "backend developer",
+    "full-stack developer",
+    "PostgreSQL",
+    "React",
+    "software engineer portfolio",
+    site.name,
+  ],
+  alternates: { canonical: "/" },
   openGraph: {
-    title: `${site.name} — ${site.role}`,
-    description: site.tagline,
     type: "website",
+    url: "/",
+    siteName: `${site.name} — Portfolio`,
+    title: fullTitle,
+    description: site.description,
+    locale: "en_IN",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: fullTitle,
+    description: site.description,
+  },
+  robots: { index: true, follow: true },
+};
+
+// Structured data for search engines. Only facts already public on the site:
+// no email address or phone number.
+const personJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: site.name,
+  jobTitle: site.role,
+  url: siteUrl,
+  sameAs: site.socials.filter((s) => s.href.startsWith("http")).map((s) => s.href),
+  alumniOf: { "@type": "CollegeOrUniversity", name: "St. Martin's Engineering College" },
+  knowsAbout: ["Java", "Spring Boot", "PostgreSQL", "REST APIs", "React", "Data structures and algorithms"],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -43,6 +78,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${spaceGrotesk.variable} ${inter.variable} h-full`}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground antialiased">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-accent-foreground focus:outline-none"
+        >
+          Skip to content
+        </a>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(personJsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
         <SmoothScrollProvider>{children}</SmoothScrollProvider>
       </body>
     </html>
